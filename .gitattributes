@@ -1,0 +1,12 @@
+# 不做换行符自动转换: 保证 clone 下来的文件与 Keil 工程里看到的字节完全一致
+# (Windows 上若有人的 core.autocrlf=true, 不加这条会导致提交/检出时 CRLF 被改动)
+* -text
+
+# 明确标记为二进制, 禁止 diff/merge
+*.lib binary
+*.a binary
+*.axf binary
+*.o binary
+*.hex binary
+*.bin binary
+*.crf binary

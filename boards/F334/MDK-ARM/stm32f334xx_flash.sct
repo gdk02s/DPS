@@ -1,0 +1,16 @@
+; 链接脚本 — 32KB Flash / 12KB RAM (STM32F334C6T6)
+; 代码区收缩到 0x7800 (30KB), 最后一页 0x08007800..0x08007FFF 留给标定参数
+; 原脚本把 64KB 全部给代码, 标定页没有预留, 程序增长到 62KB 后会静默覆盖标定数据
+LR_IROM1 0x8000000 0x00007800  {  ; load_region size_region
+  ER_IROM1 0x8000000 0x00007800  {  ; load address = excetion address
+   *.o (RESET, +First)
+   *(InRoot$$Sections)
+   .ANY (+XO)
+   .ANY (+RO)
+  }
+  RW_IRAM1 0x20000000 0x00003000  {  ; load address = excetion address
+   .ANY (+RW +ZI)
+  }
+;***region***;
+;***endregion***;
+}

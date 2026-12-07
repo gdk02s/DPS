@@ -1,0 +1,44 @@
+# ============================================================
+#  DPS 固件工程 —— Git 忽略规则 (Keil MDK + STM32CubeMX)
+#  原则: 只提交"源代码 + 构建配置", 不提交任何可由构建/工具重新生成的东西
+# ============================================================
+
+# ---------- Keil 构建输出 (整个输出目录, 约 90MB) ----------
+boards/F334/MDK-ARM/DPS/
+*.o
+*.d
+*.crf
+*.axf
+*.hex
+*.bin
+*.map
+*.lst
+*.lnp
+*.dep
+*.iex
+*.build_log.htm
+
+# ---------- Keil / J-Link 的每用户设置 (各人机器不同) ----------
+*.uvguix.*
+JLinkLog.txt
+JLinkSettings.ini
+*.log
+
+# ---------- 第三方预编译库 (69MB, 本工程未链接) ----------
+boards/F334/Drivers/CMSIS/Lib/
+
+# ---------- CMSIS 中本工程未引用的源码树 ----------
+#   (uvprojx 的文件列表里没有 DSP/NN 的源文件; 需要时从 CubeMX/CMSIS 重新获取)
+boards/F334/Drivers/CMSIS/DSP/
+boards/F334/Drivers/CMSIS/NN/
+
+# ---------- 操作系统 / 编辑器杂项 ----------
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+*.swp
+*~
+
+# ---------- 本仓库的构建验证脚本产物 ----------
+/tools/_out/
