@@ -22,6 +22,6 @@ del JLinkLog.txt /s
 
 del *.iex /s
 del *.htm /s
-del *.sct /s
+::del *.sct /s      :: DPS: stm32f334xx_flash.sct is SOURCE - keep it
 del *.map /s
 exit
