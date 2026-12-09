@@ -209,15 +209,19 @@ void SysTick_Handler(void)
 
 /**
   * @brief This function handles ADC1 and ADC2 interrupts.
-  * @note  ADC1 注入组转换完成即进入快速电流环 (100kHz), 标志在快速环内清除
   */
 void ADC1_2_IRQHandler(void)
 {
   /* USER CODE BEGIN ADC1_2_IRQn 0 */
 
+  /* 100kHz 快速电流环入口 (注入组转换完成中断)
+     注意: 本调用位于 USER CODE 区, CubeMX 重新生成时会被保留;
+           若该函数被 CubeMX 删除后重建, 这一行必须手工补回, 否则控制环不执行 */
   DPS_FastLoop_Run();
 
   /* USER CODE END ADC1_2_IRQn 0 */
+  HAL_ADC_IRQHandler(&hadc1);
+  HAL_ADC_IRQHandler(&hadc2);
   /* USER CODE BEGIN ADC1_2_IRQn 1 */
 
   /* USER CODE END ADC1_2_IRQn 1 */

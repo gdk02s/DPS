@@ -19,7 +19,6 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "hrtim.h"
-#include "system_param.h"
 
 /* USER CODE BEGIN 0 */
 
@@ -78,9 +77,7 @@ void MX_HRTIM1_Init(void)
   {
     Error_Handler();
   }
-  /* [CUBEMX] 周期使用 system_param.h 的 PWM_PERIOD (46080 => 144MHz*32/46080 = 100.000kHz)。
-     原值 46080+100 使实际开关频率为 99.78kHz, 与所有环路系数/滤波系数的设计采样率不符。 */
-  pTimeBaseCfg.Period = PWM_PERIOD;
+  pTimeBaseCfg.Period = 46080;
   pTimeBaseCfg.RepetitionCounter = 0x00;
   pTimeBaseCfg.PrescalerRatio = HRTIM_PRESCALERRATIO_MUL32;
   pTimeBaseCfg.Mode = HRTIM_MODE_CONTINUOUS;

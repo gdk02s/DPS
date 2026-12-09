@@ -39,15 +39,12 @@ void MX_CAN_Init(void)
 
   /* USER CODE END CAN_Init 1 */
   hcan.Instance = CAN;
-  /* [CUBEMX] 1Mbps @ APB1=36MHz: 36MHz/2/(1+13+4) = 1.000Mbps, 采样点 14/18 = 77.8%
-     原配置 (Prescaler=3, BS1=5, BS2=6) 采样点只有 50%, 抗振铃/时钟偏差能力差, 已更正 */
   hcan.Init.Prescaler = 2;
   hcan.Init.Mode = CAN_MODE_NORMAL;
   hcan.Init.SyncJumpWidth = CAN_SJW_2TQ;
   hcan.Init.TimeSeg1 = CAN_BS1_13TQ;
   hcan.Init.TimeSeg2 = CAN_BS2_4TQ;
   hcan.Init.TimeTriggeredMode = DISABLE;
-  /* bus-off 后由硬件自动恢复 (128x11 隐性位), 否则一次 bus-off 将导致永久失能 */
   hcan.Init.AutoBusOff = ENABLE;
   hcan.Init.AutoWakeUp = DISABLE;
   hcan.Init.AutoRetransmission = ENABLE;
