@@ -6,7 +6,7 @@
  * @version 1.1
  * @note    可移植接口: 只依赖 <stdint.h>/<stdbool.h>, 不包含任何板级头文件
  *
- *          F334C6T6: 32KB Flash, 2KB/页, 标定区位于最后一页 (0x08007800)
+ *          STM32F334C8T6: 64KB Flash, 2KB/页 (32 页), 标定区位于最后一页 (0x0800F800)
  */
 #ifndef __BSP_STORAGE_H
 #define __BSP_STORAGE_H

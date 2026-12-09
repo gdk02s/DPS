@@ -102,11 +102,11 @@ void App_Calib_Run(void)
     ControlParas.SC_Enable = 0;
     SlowLoopPara.SoftStartCount_SlowLoop = SOFT_START_COUNT_DISABLE;
 
-    CalliParas.Ibat = 0.9f * CalliParas.Ibat + 0.1f * (1 / ADC_CURRENT_TO_COUNTS / CURRENT_CHANNEL_DIV)
+    CalliParas.Ibat = 0.9f * CalliParas.Ibat + 0.1f * (1 / ADC_CURRENT_TO_COUNTS_IBAT)
       * ADCValues.Ibat_Calli * (float)(ADCValues.ADC_Ibat_bias - (int32_t)ADCValues.ADC_Ibat);
-    CalliParas.Imotor = 0.9f * CalliParas.Imotor + 0.1f * (1 / ADC_CURRENT_TO_COUNTS)
+    CalliParas.Imotor = 0.9f * CalliParas.Imotor + 0.1f * (1 / ADC_CURRENT_TO_COUNTS_IMOTOR)
       * (float)((int32_t)ADCValues.ADC_IJ_IM - ADCValues.ADC_Imotor_bias);
-    CalliParas.Icap = 0.9f * CalliParas.Icap + 0.1f * (1 / ADC_CURRENT_TO_COUNTS)
+    CalliParas.Icap = 0.9f * CalliParas.Icap + 0.1f * (1 / ADC_CURRENT_TO_COUNTS_ICAP)
       * (float)(ADCValues.ADC_Icap_bias - (int32_t)ADCValues.ADC_IJ_ICAP);
     CalliParas.Vbus = 0.9f * CalliParas.Vbus + 0.1f * (1 / ADC_VOLTAGE_TO_COUNTS)
       * ADCValues.Vbus_Calli * (float)ADCValues.ADC_Vbus;
@@ -135,12 +135,12 @@ void App_Calib_Run(void)
     if (CalliParas.Calli_CS_ZeroPoint)                                     // 电流零漂标定 (须无电流)
     {
       // Ibat: 测量值 = bias-raw => 需要 bias += -Ibat
-      ADCValues.ADC_Ibat_bias += (int32_t)(-CalliParas.Ibat * ADC_CURRENT_TO_COUNTS
-        * CURRENT_CHANNEL_DIV / ADCValues.Ibat_Calli);
+      ADCValues.ADC_Ibat_bias += (int32_t)(-CalliParas.Ibat * ADC_CURRENT_TO_COUNTS_IBAT
+        / ADCValues.Ibat_Calli);
       // Icap: 测量值 = bias-raw => 需要 bias -= Icap
-      ADCValues.ADC_Icap_bias -= (int32_t)(CalliParas.Icap * ADC_CURRENT_TO_COUNTS);
+      ADCValues.ADC_Icap_bias -= (int32_t)(CalliParas.Icap * ADC_CURRENT_TO_COUNTS_ICAP);
       // Imotor: 测量值 = raw-bias => 需要 bias += Imotor
-      ADCValues.ADC_Imotor_bias += (int32_t)(CalliParas.Imotor * ADC_CURRENT_TO_COUNTS);
+      ADCValues.ADC_Imotor_bias += (int32_t)(CalliParas.Imotor * ADC_CURRENT_TO_COUNTS_IMOTOR);
       CalliParas.Calli_CS_ZeroPoint = 0;
     }
 

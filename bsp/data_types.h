@@ -11,12 +11,17 @@
  *            ADC1 规则组 -> &ADCValues.ADC_Vcap  起连续 2 字 (Vcap, Vbus)
  *          该约束由 bsp_adc.c 中的编译期断言强制检查
  *
- *          【电流符号约定】(2026-12 统一, 修改前请确认功率方向)
- *            电容电流 Icap  : bias - raw   (正 = 电容充电)
- *            电池电流 Ibat  : bias - raw   (正 = 电池充电)
- *            电机电流 Imotor: raw  - bias  (正 = 电机取流)
- *          三者中 Imotor 的符号与其他两路相反, 由传感器运放接法决定; 控制器
- *          依赖该约定 (Iref 与 Imotor 相加、与 Icap 相减), 不得单独修改某一路
+ *          【电流符号约定】(2026-12 按新板采样电路核对, 依据见下)
+ *            电容电流 Icap  : bias - raw   (正 = 电容放电, 向母线输出)
+ *            电池电流 Ibat  : bias - raw   (正 = 电池充电, 母线 -> 电池)
+ *            电机电流 Imotor: raw  - bias  (正 = 电机取流, 母线 -> 电机)
+ *          物理关系: Icap(放电) = Imotor(取流) + Ibat(充电)
+ *          这正是控制器差分参考 "Iref_bat + Imotor" 的由来, 三者不得单独改符号。
+ *          依据: 三片 INA240A1 的 IN+/IN- 接法与 R13/R14/R15 的串入位置
+ *                U3 ICAP  : IN+ = VCAP(变换器侧)   IN- = VCAP_ICAP(电容侧)
+ *                U4 IMOTOR: IN+ = VBUS             IN- = VBUS_IMOTOR
+ *                U5 IBAT  : IN+ = VBUS_IBAT(电池侧) IN- = VBUS
+ *                (输出 > 1.65V 表示 IN+ > IN-, 即电流自 IN+ 侧流出)
  */
 #ifndef __DATA_TYPES_H
 #define __DATA_TYPES_H

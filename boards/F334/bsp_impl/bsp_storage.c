@@ -4,7 +4,7 @@
  * @author  keith.gao
  * @date    2026-11-16
  * @version 1.1
- * @note    F334C6T6: 32KB Flash, 2KB/页; 标定区占用最后一页 (0x08007800..0x08007FFF)
+ * @note    STM32F334C8T6: 64KB Flash, 2KB/页; 标定区占用最后一页 (0x0800F800..0x0800FFFF)
  *          Flash 编程粒度为字 (32bit), 本层不管理数据结构与磨损均衡
  *
  *          写入要求: offset 与 len 均按 4 字节对齐 (Flash 字编程)。

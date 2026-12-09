@@ -85,9 +85,9 @@ static void App_Command_UpdateCurrentRef(void)
     return;
   }
 
-  const float ibat_lim_f = IBAT_CURRENT_LIMIT_A * CURRENT_CHANNEL_DIV * ADC_CURRENT_TO_COUNTS;
+  const float ibat_lim_f = IBAT_CURRENT_LIMIT_A * ADC_CURRENT_TO_COUNTS_IBAT;
   const int32_t ibat_lim = (int32_t)ibat_lim_f;
-  const int32_t iref_min = (int32_t)(1.0f * CURRENT_CHANNEL_DIV * ADC_CURRENT_TO_COUNTS);
+  const int32_t iref_min = (int32_t)(1.0f * ADC_CURRENT_TO_COUNTS_IBAT);
 
   float current_set = ((float)s_cmd_power / vbus) / ibat_calli;
 
@@ -145,7 +145,7 @@ static void App_Command_UpdateCurrentRef(void)
 
   CAN_Msg.Current1 = current_set;                                          // 补偿后电流设定
 
-  int32_t current_cnt = (int32_t)(current_set * CURRENT_CHANNEL_DIV * ADC_CURRENT_TO_COUNTS);
+  int32_t current_cnt = (int32_t)(current_set * ADC_CURRENT_TO_COUNTS_IBAT);
 
   if (current_cnt > ibat_lim)
   {

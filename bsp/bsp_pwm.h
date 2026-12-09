@@ -37,26 +37,43 @@ void bsp_pwm_output_enable(void);
 void bsp_pwm_output_disable(void);
 
 /**
- * @brief   设置电容侧半桥比较值 (Timer B)
- * @param   compare CMP1xR 比较值
+ * @brief   设置电容侧半桥的高边占空比 (Timer B)
+ * @param   duty 高边导通时间 (以 PWM_PERIOD 为 100%, 单位 = HRTIM 计数)
  * @note    static inline: 100kHz 快速环热路径调用
+ *
+ *          【极性说明】本板 CHB1(PA10)=VCAP_LI 是【低边】, CHB2(PA11)=VCAP_HI 是高边的
+ *          死区互补输出。OUT1 在 CNT=CMP1 置位、周期末复位, 所以 低边导通 = PERIOD - CMP1。
+ *          要让本函数的参数表示"高边导通时间", 必须直接写 CMP1 = duty (不再取补)。
+ *          (V1.1 板 CHB1 是高边, 所以那边是 CMP1 = PERIOD - duty; 本板相反)
+ *
  *          写入后置位 UPDATE_B, 使预装载值立即生效
  */
-static inline void bsp_pwm_set_cap_compare(uint32_t compare)
+static inline void bsp_pwm_set_cap_compare(uint32_t duty)
 {
-  HRTIM1->sTimerxRegs[PWM_CAP_TIMER_INDEX].CMP1xR = compare;
+  if (duty > PWM_PERIOD)                                                   // 防御: 超过周期会导致比较永不匹配 => 高边恒通
+  {
+    duty = PWM_PERIOD;
+  }
+
+  HRTIM1->sTimerxRegs[PWM_CAP_TIMER_INDEX].CMP1xR = duty;
   HRTIM1->sCommonRegs.CR2 |= BSP_PWM_CAP_UPDATE;
 }
 
 /**
- * @brief   设置母线侧半桥比较值 (Timer A)
- * @param   compare CMP1xR 比较值
+ * @brief   设置母线侧半桥的高边占空比 (Timer A)
+ * @param   duty 高边导通时间 (以 PWM_PERIOD 为 100%, 单位 = HRTIM 计数)
  * @note    static inline: 25kHz 慢速环调用
+ *          极性说明同 bsp_pwm_set_cap_compare (CHA1/PA8 = VBUS_LI = 低边)
  *          Timer A 的预装载值在复位事件 (Timer B CMP4) 时自动搬移, 无需置 UPDATE
  */
-static inline void bsp_pwm_set_bus_compare(uint32_t compare)
+static inline void bsp_pwm_set_bus_compare(uint32_t duty)
 {
-  HRTIM1->sTimerxRegs[PWM_BUS_TIMER_INDEX].CMP1xR = compare;
+  if (duty > PWM_PERIOD)
+  {
+    duty = PWM_PERIOD;
+  }
+
+  HRTIM1->sTimerxRegs[PWM_BUS_TIMER_INDEX].CMP1xR = duty;
 }
 
 /**

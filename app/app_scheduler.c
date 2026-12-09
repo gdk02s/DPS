@@ -99,13 +99,13 @@ void App_Run(void)
       + (float)ADCValues.ADC_Vcap * ADCValues.Vcap_Calli * (1 / ADC_VOLTAGE_TO_COUNTS) * 0.1f;
     FloatParas.Ibat = 0.9f * FloatParas.Ibat
       + (float)(ADCValues.ADC_Ibat_bias - (int32_t)ADCValues.ADC_Ibat)
-      * ADCValues.Ibat_Calli * (1 / ADC_CURRENT_TO_COUNTS / CURRENT_CHANNEL_DIV) * 0.1f;
+      * ADCValues.Ibat_Calli * (1 / ADC_CURRENT_TO_COUNTS_IBAT) * 0.1f;
     FloatParas.Icap = 0.9f * FloatParas.Icap
       + (float)(ADCValues.ADC_Icap_bias - (int32_t)ADCValues.ADC_IJ_ICAP)
-      * (1 / ADC_CURRENT_TO_COUNTS) * 0.1f;
+      * (1 / ADC_CURRENT_TO_COUNTS_ICAP) * 0.1f;
     FloatParas.Imotor = 0.9f * FloatParas.Imotor
       + (float)((int32_t)ADCValues.ADC_IJ_IM - ADCValues.ADC_Imotor_bias)
-      * (1 / ADC_CURRENT_TO_COUNTS) * 0.1f;
+      * (1 / ADC_CURRENT_TO_COUNTS_IMOTOR) * 0.1f;
     FloatParas.ChasisPower = FloatParas.Vbus * FloatParas.Ibat;
     FloatParas.MotorPower = FloatParas.Vbus * FloatParas.Imotor;
 

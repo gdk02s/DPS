@@ -1,8 +1,10 @@
-; 链接脚本 — 32KB Flash / 12KB RAM (STM32F334C6T6)
-; 代码区收缩到 0x7800 (30KB), 最后一页 0x08007800..0x08007FFF 留给标定参数
-; 原脚本把 64KB 全部给代码, 标定页没有预留, 程序增长到 62KB 后会静默覆盖标定数据
-LR_IROM1 0x8000000 0x00007800  {  ; load_region size_region
-  ER_IROM1 0x8000000 0x00007800  {  ; load address = excetion address
+; 链接脚本 — 64KB Flash / 12KB RAM (STM32F334C8T6)
+; 代码区 0x0000..0xF7FF (62KB), 最后一页 0x0800F800..0x0800FFFF 留给标定参数
+; 与旧版 V1.1 固件的布局一致, 已标定过的板子升级后可直接沿用标定数据
+; 【重要】CubeMX 每次 Generate Code 都会把本文件重写成 0x00010000,
+;         生成后必须手工把两处 0x00010000 改回 0x0000F800, 否则标定页失去保护区
+LR_IROM1 0x8000000 0x0000F800  {  ; load_region size_region
+  ER_IROM1 0x8000000 0x0000F800  {  ; load address = excetion address
    *.o (RESET, +First)
    *(InRoot$$Sections)
    .ANY (+XO)

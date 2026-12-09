@@ -156,14 +156,14 @@ void DPS_FastLoop_Run(void)
     pi_output = (pi_output < pi_min) ? pi_min : pi_output;                 // 输出下限
     pi_output = (pi_output > pi_max) ? pi_max : pi_output;                 // 输出上限
 
-    bsp_pwm_set_cap_compare(PWM_PERIOD - (uint32_t)(pi_output >> 2));
+    bsp_pwm_set_cap_compare((uint32_t)(pi_output >> 2));                   // 参数 = 高边占空比 (极性见 bsp_pwm.h)
 
     FastLoopPara.PI_InputPast_FastLoop = pi_input;
     FastLoopPara.PI_OutputPast_FastLoop = pi_output;
 
     if (protect_now)                                                       // 过流保护 (50kHz)
     {
-      const int32_t icap_oc = (int32_t)(ICAP_OVERCURRENT_A * ADC_CURRENT_TO_COUNTS);
+      const int32_t icap_oc = (int32_t)(ICAP_OVERCURRENT_A * ADC_CURRENT_TO_COUNTS_ICAP);
 
       if ((icap_match > icap_oc) || (icap_match < -icap_oc))
       {
@@ -193,7 +193,7 @@ void DPS_FastLoop_Run(void)
     {
       int32_t iref_set = SlowLoopPara.Iref_set_SlowLoop;
       const int32_t ibat_lim =
-        (int32_t)(IBAT_CURRENT_LIMIT_A * CURRENT_CHANNEL_DIV * ADC_CURRENT_TO_COUNTS);
+        (int32_t)(IBAT_CURRENT_LIMIT_A * ADC_CURRENT_TO_COUNTS_IBAT);
 
       iref_set = (iref_set > ibat_lim) ? ibat_lim : iref_set;              // 输入上限
       iref_set = (iref_set < -ibat_lim) ? -ibat_lim : iref_set;            // 输入下限
@@ -403,11 +403,11 @@ void DPS_SlowLoop_Run(void)
     vbus_duty = (vbus_duty > duty_max) ? duty_max : vbus_duty;
     vbus_duty = (vbus_duty < duty_min) ? duty_min : vbus_duty;
 
-    bsp_pwm_set_bus_compare(PWM_PERIOD - (uint32_t)vbus_duty - BUS_DUTY_CMP_OFFSET);
+    bsp_pwm_set_bus_compare((uint32_t)vbus_duty + BUS_DUTY_CMP_OFFSET);
 
     int32_t icap_max_ref = (ICAP_MAX_COUNTS * voltage_ratio) >> 10;
     const int32_t icap_limit =
-      (int32_t)(ICAP_CURRENT_LIMIT_A * ADC_CURRENT_TO_COUNTS);
+      (int32_t)(ICAP_CURRENT_LIMIT_A * ADC_CURRENT_TO_COUNTS_ICAP);
 
     icap_max_ref = (icap_max_ref < icap_limit) ? icap_max_ref : icap_limit;
 
@@ -449,7 +449,7 @@ void DPS_SlowLoop_Run(void)
       vbus_duty = (vbus_duty > duty_max) ? duty_max : vbus_duty;
       vbus_duty = (vbus_duty < duty_min) ? duty_min : vbus_duty;
 
-      bsp_pwm_set_bus_compare(PWM_PERIOD - (uint32_t)vbus_duty - BUS_DUTY_CMP_OFFSET);
+      bsp_pwm_set_bus_compare((uint32_t)vbus_duty + BUS_DUTY_CMP_OFFSET);
 
       SlowLoopPara.Ierr_SlowLoop_P = 0;                                    // 外环历史值清零
       SlowLoopPara.Ierr_SlowLoop_PP = 0;
@@ -480,8 +480,8 @@ void DPS_SlowLoop_Run(void)
 
   if (debug_en)                                                            // 调试占空比
   {
-    bsp_pwm_set_cap_compare(PWM_PERIOD - DebugParas.PWM_CAP);
-    bsp_pwm_set_bus_compare(PWM_PERIOD - DebugParas.PWM_BUS);
+    bsp_pwm_set_cap_compare(DebugParas.PWM_CAP);
+    bsp_pwm_set_bus_compare(DebugParas.PWM_BUS);
   }
 
   // 未使能时把计数拉回关闭保持值 (置位后下一次循环会自动进入故障重启流程)
@@ -497,7 +497,7 @@ void DPS_SlowLoop_Run(void)
     const float vc = ADCValues.Vbus_Calli;
 
     const float motor_power_raw = (float)(vbus * (imotor - imotor_bias))
-      * vc * (1 / ADC_VOLTAGE_TO_COUNTS / ADC_CURRENT_TO_COUNTS);
+      * vc * (1 / ADC_VOLTAGE_TO_COUNTS / ADC_CURRENT_TO_COUNTS_IMOTOR);
 
     const float power_raw_p = CAN_Msg.MotorPower_raw_P_f;
     const float power_raw_pp = CAN_Msg.MotorPower_raw_PP_f;
